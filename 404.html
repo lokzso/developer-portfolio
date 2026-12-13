@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCAzNiI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iYSIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjNzBhY2ZmIi8+PHN0b3Agb2Zmc2V0PSIuNTIiIHN0b3AtY29sb3I9IiM4OTc0ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjNDhhZmYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHBhdGggZmlsbD0idXJsKCNhKSIgZD0iTTAgMTYgMTIgNWw0IDRMNiAxOGwxMCA5LTQgNEwwIDIwWm00NCAwTDMyIDVsLTQgNCAxMCA5LTEwIDkgNCA0IDEyLTExWk0yNCAxaDZMMjAgMzVoLTZaIi8+Cjwvc3ZnPgo="
+    />
+    <title>404 • LOKZSO</title>
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        min-height: 100svh;
+        place-content: center;
+        text-align: center;
+        color: #fafaff;
+        background: #090916;
+        font: 18px system-ui;
+      }
+      strong {
+        font: 800 clamp(90px, 22vw, 180px) monospace;
+        color: #a090ff;
+      }
+      a {
+        background: #6742eb;
+        color: white;
+        padding: 14px 24px;
+        text-decoration: none;
+        border-radius: 12px;
+        justify-self: center;
+      }
+      p {
+        margin: 0 0 32px;
+      }
+    </style>
+  </head>
+  <body>
+    LOKZSO<strong>404</strong>
+    <p>Страница не найдена</p>
+    <a href="/developer-portfolio/">На главную</a>
+    <script>
+      if (!location.pathname.startsWith('/developer-portfolio/')) document.querySelector('a').href = '/'
+      try {
+        const lang = localStorage.lang
+        const words = { kk: ['Бет табылмады', 'Басты бетке'], en: ['Page not found', 'Back home'] }[lang]
+        if (words) {
+          document.documentElement.lang = lang
+          document.querySelector('p').textContent = words[0]
+          document.querySelector('a').textContent = words[1]
+        }
+      } catch {}
+    </script>
+  </body>
+</html>
