@@ -88,7 +88,7 @@
 }
 
 .order-field,
-.order-options legend {
+:is(.order-options, .order-more) legend {
   font-size: 0.925rem;
   font-weight: 550;
 }
@@ -135,11 +135,11 @@
   outline-offset: 2px;
 }
 
-.order-options fieldset {
+:is(.order-options, .order-more) fieldset {
   min-width: 0;
 }
 
-.order-options legend {
+:is(.order-options, .order-more) legend {
   margin-bottom: 8px;
 }
 
@@ -301,15 +301,86 @@
 
 .order-attached {
   background: var(--tint);
+  flex-wrap: wrap;
   align-items: center;
   border-radius: 10px;
-  padding: 4px 4px 4px 14px;
+  padding: 14px 16px;
+  font-size: 0.9rem;
+  row-gap: 6px;
+}
+
+.order-attached strong {
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+}
+
+.order-attached small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.order-more {
+  padding-inline: 14px;
+  background: color-mix(in srgb, var(--bg) 42%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.order-more summary {
+  font-size: 0.925rem;
+  padding: 13px 0;
+}
+
+.order-more fieldset {
+  padding-block: 6px 12px;
+}
+
+.order-more legend {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+.order-field textarea[name='wishes'] {
+  min-height: 72px;
+}
+
+.order-copy button {
+  width: 100%;
+}
+
+.order-actions {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.order-actions .btn {
+  padding-inline: 12px;
+  gap: 7px;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.order-fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
   font-size: 0.9rem;
 }
 
-.order-attached button {
-  padding: 11px;
-  cursor: pointer;
+.order-fallback a {
+  color: var(--accent);
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+}
+
+.order-fallback svg {
+  display: inline;
+}
+
+.order-fallback a:hover {
+  text-decoration: underline;
 }
 
 @media (max-width: 960px) {
@@ -370,6 +441,7 @@
     grid-column: 3;
   }
 
+  .order-actions,
   .order-pair {
     grid-template-columns: minmax(0, 1fr);
   }

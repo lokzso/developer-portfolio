@@ -986,3 +986,130 @@ footer a:last-child {
     background: none;
   }
 }
+
+/* Résumé actions are shared by the cover and the contact section. */
+.resume-actions,
+.resume-bar,
+.resume-actions a,
+.resume-preview {
+  display: flex;
+  align-items: center;
+}
+.resume-actions {
+  margin-top: 16px;
+  column-gap: 20px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-weight: 550;
+  font-size: 14px;
+}
+.resume-actions a,
+.resume-preview {
+  gap: 7px;
+  min-height: 42px;
+}
+.resume-download svg {
+  color: var(--accent);
+}
+.resume-actions a:hover,
+.resume-preview:hover,
+.resume-bar button:hover {
+  color: var(--accent);
+}
+.resume-dialog {
+  width: min(92vw, 840px);
+  max-height: 89dvh;
+  background: var(--panel);
+}
+.resume-bar {
+  position: sticky;
+  top: 0;
+  padding: 8px 15px;
+  gap: 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.resume-bar button {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.resume-dialog p {
+  font-size: 13px;
+  padding: 12px 15px;
+  font-weight: 400;
+}
+.resume-dialog img {
+  width: 100%;
+  height: auto;
+}
+.resume-actions :focus-visible {
+  outline-offset: 1px;
+}
+.filters .filter-count {
+  font-size: 0.87em;
+  font-variant-numeric: tabular-nums;
+  margin-left: 6px;
+}
+.card-foot .try-demo {
+  color: var(--accent);
+}
+.try-demo:hover {
+  text-decoration: underline;
+}
+@media (min-width: 761px) {
+  .hero-copy {
+    padding-block: clamp(50px, 4.9vw, 88px) clamp(55px, 5.2vw, 98px);
+  }
+}
+@media (min-width: 981px) and (max-width: 1200px) {
+  .wide-nav {
+    gap: 16px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .resume-actions {
+    font-size: 13px;
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .resume-bar {
+    font-size: 12px;
+    gap: 10px;
+    padding: 5px 10px;
+  }
+  .resume-bar a {
+    line-height: 1.2;
+    gap: 4px;
+  }
+  .resume-bar svg {
+    width: 16px;
+  }
+  .filters button {
+    padding-inline: 8px;
+  }
+  .filters .filter-count {
+    margin-left: 4px;
+  }
+}
+@media (max-width: 410px) {
+  .filters {
+    width: 100%;
+  }
+  .filters button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .filters .filter-count {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .resume-actions {
+    font-size: 12px;
+    gap: 9px;
+  }
+  .filters button {
+    font-size: 11px;
+  }
+}

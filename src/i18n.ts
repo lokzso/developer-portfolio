@@ -4,6 +4,7 @@ export type Text = Record<Lang, string>
 export const tr = (ru: string, kk: string, en: string): Text => ({ ru, kk, en })
 export const labels = {
   projects: tr('Проекты', 'Жобалар', 'Projects'),
+  demo: tr('Демо бота', 'Бот демосы', 'Bot demo'),
   about: tr('Обо мне', 'Мен туралы', 'About'),
   services: tr('Услуги', 'Қызметтер', 'Services'),
   calculator: tr('Калькулятор', 'Калькулятор', 'Calculator'),

@@ -1,10 +1,11 @@
+import { Resume } from './Resume'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, ChevronDown, Globe, Menu, MessageCircle, Moon, Sun, X } from 'lucide-react'
 import { animate } from 'motion/mini'
 import { labels, languages, dictionary as d, tr, type Lang } from './i18n'
 import { contacts } from './config/contacts'
 
-const nav = ['projects', 'about', 'services', 'calculator', 'contacts'] as const
+const nav = ['projects', 'demo', 'about', 'services', 'calculator', 'contacts'] as const
 const languageNames = { ru: 'Русский', kk: 'Қазақша', en: 'English' }
 const brand = (
   <a className="brand" href="#top">
@@ -201,6 +202,7 @@ export function Hero({ lang }: { lang: Lang }) {
             {d.discuss[lang]}
           </a>
         </div>
+        <Resume lang={lang} />
       </div>
     </section>
   )

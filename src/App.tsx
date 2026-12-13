@@ -1,3 +1,4 @@
+import { BusinessDemo } from './BusinessDemo'
 import { useEffect, useState } from 'react'
 import { languages, type Lang } from './i18n'
 import { Header, Hero, Footer } from './Home'
@@ -34,6 +35,7 @@ export function App({ saved = false }: { saved?: boolean }) {
       <main>
         <Hero lang={lang} />
         <Projects lang={lang} />
+        <BusinessDemo lang={lang} />
         <About lang={lang} />
         <OrderProvider>
           <Services lang={lang} />

@@ -1,3 +1,4 @@
+import { tr } from '../i18n'
 import type { Text } from '../i18n'
 
 export type Project = {
@@ -15,6 +16,42 @@ export type Project = {
 }
 
 export const projects: Project[] = [
+  {
+    name: 'LOKZSO Business Bot',
+    cover: 'booking.webp',
+    category: 'bot',
+    repo: './business-telegram-bot.zip',
+    demo: '#demo',
+    tech: ['Python', 'Aiogram 3', 'SQLite', 'aiosqlite', 'Docker'],
+    description: tr(
+      'Бот для записи в фотостудию. Клиент выбирает съёмку и время, а администратор подтверждает запись в Telegram.',
+      'Фотостудияға жазылу боты. Клиент түсірілім түрі мен уақытын таңдайды, әкімші жазбаны Telegram-да растайды.',
+      'A photo studio booking bot. Clients choose a shoot and time, and the administrator confirms the booking in Telegram.',
+    ),
+    details: tr(
+      'Демонстрационный проект для малого бизнеса на примере вымышленной фотостудии. В боте есть два режима — для клиента и для администратора. Ниже на сайте можно пройти клиентский сценарий с тестовыми данными.',
+      'Шағын бизнеске арналған жобаны ойдан шығарылған фотостудия мысалында көрсетемін. Ботта клиент пен әкімшіге арналған екі режим бар. Төменде клиенттің қадамдарын сынақ деректерімен орындап көруге болады.',
+      'A demo for a fictional photo studio, built to show how small businesses can handle appointments. The bot has separate client and administrator tools. Try the client flow on this page with sample data.',
+    ),
+    features: [
+      tr(
+        'Запись, просмотр и отмена на русском и казахском языках.',
+        'Орыс және қазақ тілдерінде жазылу, жазбаны көру және жою.',
+        'Book, check or cancel appointments in Russian or Kazakh.',
+      ),
+      tr(
+        'Управление ценами и расписанием с защитой от двойной записи.',
+        'Баға мен кестені басқару, бір уақытқа екі рет жазылудан қорғау.',
+        'Manage prices and schedules, with protection against double bookings.',
+      ),
+      tr(
+        'Статистика, экспорт заявок в CSV и рассылки по подписке.',
+        'Статистика, өтінімдерді CSV түрінде жүктеу және жазылушыларға хабарлама тарату.',
+        'View statistics, export a CSV and message subscribers who opted in.',
+      ),
+    ],
+    status: tr('Демопроект', 'Демо жоба', 'Demo project'),
+  },
   {
     name: 'KIP & Electrician Simulator',
     cover: 'electric.webp',
@@ -90,41 +127,5 @@ export const projects: Project[] = [
       kk: 'Модуль жергілікті ортада тексерілді',
       en: 'Module tested locally',
     },
-  },
-  {
-    name: 'TG Cinema',
-    cover: 'movie.webp',
-    shot: 'cinema.webp',
-    category: 'bot',
-    repo: 'https://github.com/lokzso/tg-cinema-full',
-    tech: ['Python', 'FastAPI', 'aiogram', 'JavaScript', 'SQLAlchemy', 'SQLite', 'PostgreSQL', 'HLS.js'],
-    description: {
-      ru: 'Telegram Mini App с каталогом фильмов, сериалов и аниме, избранным и историей просмотра.',
-      kk: 'Фильмдер, сериалдар мен аниме каталогы, таңдаулылар тізімі және көру тарихы бар Telegram Mini App.',
-      en: 'A Telegram Mini App for browsing movies, TV series and anime, with favourites and viewing history.',
-    },
-    details: {
-      ru: 'Бот открывает мини-приложение с поиском и плеером. Сервер на FastAPI объединяет результаты из локального каталога, AniList и, при наличии ключа, TMDB. Видеопотоки подключаются отдельно. Локально проверены поиск и избранное на демоданных.',
-      kk: 'Бот іздеу мен ойнатқышы бар шағын қолданбаны ашады. FastAPI сервері жергілікті каталогтан, AniList-тен және кілт болғанда TMDB-ден деректер жинайды. Бейне көздері бөлек қосылады. Іздеу мен таңдаулылар жергілікті ортада демодеректермен тексерілді.',
-      en: 'The bot opens a mini app with search and a player. A FastAPI backend combines the local catalogue with AniList and, when configured, TMDB. Video streams require separate sources. Search and favourites were tested locally with demo data.',
-    },
-    features: [
-      {
-        ru: 'Поиск по названию, карточки с описанием и списком серий.',
-        kk: 'Атауы бойынша іздеу, сипаттамасы мен эпизодтар тізімі бар карточкалар.',
-        en: 'Search by title and browse descriptions, seasons and episodes.',
-      },
-      {
-        ru: 'Избранное и сохранение позиции для продолжения просмотра.',
-        kk: 'Таңдаулыларға қосу және көруді тоқтаған жерден жалғастыру.',
-        en: 'Save favourites and resume playback from the last position.',
-      },
-      {
-        ru: 'Выбор источника, озвучки и качества из доступных вариантов.',
-        kk: 'Қолжетімді бейне көзін, дыбыс жолын және сапаны таңдау.',
-        en: 'Choose a source, audio track and quality when available.',
-      },
-    ],
-    status: { ru: 'Локальное демо', kk: 'Жергілікті демо', en: 'Local demo' },
   },
 ]

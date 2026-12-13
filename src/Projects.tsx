@@ -1,5 +1,5 @@
 import { useState, useRef, useLayoutEffect, useEffect, type ReactNode } from 'react'
-import { ArrowUpRight, Check, ExternalLink, Github, ZoomIn, X } from 'lucide-react'
+import { ArrowUpRight, Check, ExternalLink, Github, Play, FileArchive, ZoomIn, X } from 'lucide-react'
 import { animate } from 'motion/mini'
 import { dictionary, labels, tr, type Lang } from './i18n'
 import { projects, type Project } from './config/projects'
@@ -65,28 +65,33 @@ function Tech({ tech }: { tech: string[] }) {
     </ul>
   )
 }
-function Links({ project: p, lang }: { project: Project; lang: Lang }) {
+function Links({ project: p, lang, close }: { project: Project; lang: Lang; close?: () => void }) {
+  const inline = p.demo?.startsWith('#')
+  const download = p.repo.endsWith('.zip')
+  const sourceLabel = download ? tr('Код ZIP', 'Код ZIP', 'Source ZIP')[lang] : 'GitHub'
   return (
     <>
       <a
         className="project-link"
         href={p.repo}
-        target="_blank"
+        download={download || undefined}
+        target={download ? undefined : '_blank'}
         rel="noreferrer"
-        aria-label={p.name + ' GitHub'}
+        aria-label={p.name + ' ' + sourceLabel}
       >
-        <Github size={16} />
-        GitHub
+        {download ? <FileArchive size={16} /> : <Github size={16} />}
+        {sourceLabel}
       </a>
       {p.demo && (
         <a
-          className="project-link"
+          className={inline ? 'project-link try-demo' : 'project-link'}
           href={p.demo}
-          target="_blank"
+          onClick={inline ? close : undefined}
+          target={inline ? undefined : '_blank'}
           rel="noreferrer"
           aria-label={demo[lang] + ' ' + p.name}
         >
-          <ExternalLink size={16} />
+          {inline ? <Play size={15} /> : <ExternalLink size={16} />}
           {demo[lang]}
         </a>
       )}
@@ -123,7 +128,7 @@ function Details({ project: p, lang, close }: { project: Project; lang: Lang; cl
           </button>
         )}
         <div className="flex flex-wrap gap-6">
-          <Links project={p} lang={lang} />
+          <Links project={p} lang={lang} close={close} />
         </div>
       </div>
       {full && (
@@ -162,6 +167,9 @@ export function Projects({ lang }: { lang: Lang }) {
           {(Object.keys(filters) as (keyof typeof filters)[]).map((f) => (
             <button key={f} aria-pressed={f === filter} onClick={() => setFilter(f)}>
               {filters[f][lang]}
+              <span className="filter-count">
+                {projects.filter((p) => f === 'all' || p.category === f).length}
+              </span>
             </button>
           ))}
         </div>

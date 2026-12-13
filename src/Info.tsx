@@ -112,9 +112,9 @@ const questions = [
   [
     tr('Куда уходит заявка?', 'Өтінім қайда жіберіледі?', 'Where does the request go?'),
     tr(
-      'Форма собирает текст на вашем устройстве. Скопируйте его и отправьте мне там, где мы общаемся, например в чате фриланс-биржи.',
-      'Форма мәтінді құрылғыңызда дайындайды. Оны көшіріп, маған өзіміз сөйлесетін жерде, мысалы фриланс биржасының чатында жіберіңіз.',
-      'The form prepares a message on your device. Copy it and send it where we’re already talking, for example in a freelance platform chat.',
+      'Форма готовит текст на вашем устройстве. Его можно скопировать, скачать или открыть в Telegram и почте. Отправку сообщения вы подтверждаете в приложении.',
+      'Форма мәтінді құрылғыңызда дайындайды. Оны көшіріп, жүктеп немесе Telegram мен электрондық поштада аша аласыз. Хабарламаны қолданбада өзіңіз жібересіз.',
+      'The form prepares text on your device. Copy it, download it, or open a draft in Telegram or email. You decide when to send it in the app.',
     ),
   ],
 ]

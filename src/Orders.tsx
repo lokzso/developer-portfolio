@@ -17,12 +17,14 @@ import {
   Send,
   SquareTerminal,
   Workflow,
-  X,
+  Plus,
 } from 'lucide-react'
 import { dictionary, labels, type Lang, type Text } from './i18n'
 import { contacts } from './config/contacts'
 import { complexity, extras, rushPercent, serviceIds, services, support } from './config/services'
 import type { ServiceId } from './config/services'
+import { downloadRequest, draftLinks, openDraft } from './request'
+import { Resume } from './Resume'
 import './orders.css'
 
 const copy = {
@@ -55,12 +57,25 @@ const copy = {
   contact: labels.contacts,
   unavailable: { ru: 'Нет контакта', kk: 'Әзірге көрсетілмеген', en: 'Not listed yet' },
   email: { ru: 'Электронная почта', kk: 'Электрондық пошта', en: 'Email' },
-  resume: { ru: 'Скачать резюме', kk: 'Түйіндемені жүктеу', en: 'Download résumé' },
+  download: { ru: 'Скачать .txt', kk: '.txt жүктеу', en: 'Download .txt' },
+  telegram: { ru: 'Открыть Telegram', kk: 'Telegram ашу', en: 'Open Telegram' },
+  mail: { ru: 'Открыть почту', kk: 'Поштаны ашу', en: 'Open email app' },
+  chat: { ru: 'Перейти в чат', kk: 'Чатқа өту', en: 'Open chat' },
+  fallback: {
+    ru: 'Если текст не появился или обрезан, скопируйте заявку и вставьте её в сообщение. Длинную заявку можно приложить как файл.',
+    kk: 'Мәтін шықпаса немесе толық болмаса, өтінімді көшіріп, хабарламаға қойыңыз. Ұзын өтінімді файл ретінде тіркеуге болады.',
+    en: 'If the message is blank or incomplete, copy the enquiry and paste it into the app. For longer enquiries, attach the text file.',
+  },
+  tooLong: {
+    ru: 'Заявка длиннее 4 096 символов. Скачайте её как .txt и прикрепите файл в чате Telegram или скопируйте текст и отправьте его по частям.',
+    kk: 'Өтінім 4 096 таңбадан асады. Оны .txt файлы ретінде жүктеп, Telegram чатына тіркеңіз немесе мәтінді көшіріп, бөліп жіберіңіз.',
+    en: 'The enquiry exceeds 4,096 characters. Download the .txt file and attach it in Telegram, or copy the text and send it in parts.',
+  },
   form: dictionary.discuss,
   help: {
-    ru: 'Скопируйте заявку и отправьте её мне в Telegram или по электронной почте. Форма ничего не отправляет.',
-    kk: 'Өтінімді көшіріп, маған Telegram немесе электрондық пошта арқылы жіберіңіз. Бұл форма деректерді жібермейді.',
-    en: 'Copy your enquiry and send it to me via Telegram or email. This form doesn’t send data.',
+    ru: 'Выберите Telegram или почту, проверьте текст и подтвердите отправку в приложении.',
+    kk: 'Telegram не поштаны таңдаңыз. Мәтінді тексеріп, жіберуді қолданбада растаңыз.',
+    en: 'Choose Telegram or email, review the draft and confirm sending in the app.',
   },
   name: { ru: 'Ваше имя', kk: 'Атыңыз', en: 'Your name' },
   reply: { ru: 'Как с вами связаться', kk: 'Байланыс деректеріңіз', en: 'Your contact details' },
@@ -79,7 +94,13 @@ const copy = {
   deadline: { ru: 'Желаемый срок', kk: 'Қалаған мерзім', en: 'Preferred deadline' },
   optional: { ru: 'Необязательно', kk: 'Міндетті емес', en: 'Optional' },
   title: { ru: 'Заявка на разработку', kk: 'Әзірлеуге өтінім', en: 'Development enquiry' },
-  detach: { ru: 'Убрать расчёт', kk: 'Есепті алып тастау', en: 'Remove estimate' },
+  wishes: { ru: 'Дополнительные пожелания', kk: 'Қосымша тілектер', en: 'Additional requests' },
+  options: {
+    ru: 'Дополнительные функции, срочность и поддержка',
+    kk: 'Қосымша мүмкіндіктер, жеделдік және қолдау',
+    en: 'Extras, rush delivery and support',
+  },
+  flexible: { ru: 'Обсудим', kk: 'Талқылаймыз', en: 'Flexible' },
   invalid: { ru: 'Заполните это поле', kk: 'Осы өрісті толтырыңыз', en: 'Fill in this field' },
 } satisfies Record<string, Text>
 
@@ -109,12 +130,13 @@ const icons = {
   scripts: SquareTerminal,
 }
 
-type Draft = { service: ServiceId; quote?: Quote }
-const DraftContext = createContext<{ draft: Draft; update: (draft: Draft) => void } | null>(null)
+type Draft = { quote: Quote; patch: (changes: Partial<Quote>) => void }
+const DraftContext = createContext<Draft | null>(null)
 
 export function OrderProvider({ children }: { children: ReactNode }) {
-  const [draft, update] = useState<Draft>({ service: initialQuote.service })
-  return <DraftContext.Provider value={{ draft, update }}>{children}</DraftContext.Provider>
+  const [quote, setQuote] = useState(initialQuote)
+  const patch = (changes: Partial<Quote>) => setQuote((old) => ({ ...old, ...changes }))
+  return <DraftContext.Provider value={{ quote, patch }}>{children}</DraftContext.Provider>
 }
 
 function useDraft() {
@@ -170,7 +192,7 @@ function ProjectSelect({
   return (
     <label className="order-field">
       {copy.type[lang]}
-      <select value={value} onChange={(e) => change(e.target.value as ServiceId)}>
+      <select name="service" value={value} onChange={(e) => change(e.target.value as ServiceId)}>
         {serviceIds.map((id) => (
           <option key={id} value={id}>
             {services[id].name[lang]}
@@ -185,8 +207,9 @@ function CopyForm({
   lang,
   text,
   children,
-  primary = false,
-}: Props & { text: string; children: ReactNode; primary?: boolean }) {
+  complete = false,
+}: Props & { text: string; children: ReactNode; complete?: boolean }) {
+  const [hint, setHint] = useState<{ text: string; kind: 'tooLong' | 'fallback' }>()
   const [result, setResult] = useState<{ text: string; success: boolean }>()
   const manual = useRef<HTMLTextAreaElement>(null)
   const current = result?.text === text ? result : undefined
@@ -194,6 +217,7 @@ function CopyForm({
   useEffect(() => {
     if (!current) return
     if (!current.success) {
+      manual.current?.focus()
       manual.current?.select()
       return
     }
@@ -203,6 +227,22 @@ function CopyForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const action = ((event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value
+    if (action === 'download') {
+      downloadRequest(text)
+      return
+    }
+    if (action === 'telegram' || action === 'email') {
+      // Avoid handing a truncated request to a client with a 4096-character message limit.
+      if (action === 'telegram' && Array.from(text).length > 4096) {
+        setHint({ text, kind: 'tooLong' })
+        return
+      }
+      const links = draftLinks(text, copy.title[lang])
+      setHint({ text, kind: 'fallback' })
+      openDraft(links[action], action === 'telegram')
+      return
+    }
     try {
       await navigator.clipboard.writeText(text)
       setResult({ text, success: true })
@@ -211,22 +251,56 @@ function CopyForm({
     }
   }
 
+  // Prevent native form submission from putting private fields in a URL before hydration.
   return (
-    <form className="order-form" onSubmit={submit}>
+    <form className="order-form" method="dialog" onSubmit={submit}>
       {children}
-      <button type="submit" className={primary ? 'btn primary' : 'btn'} aria-live="polite">
-        {current?.success ? (
+      <div className={complete ? 'order-actions' : 'order-copy'}>
+        <button type="submit" className="btn" value="copy" aria-live="polite">
+          {current?.success ? (
+            <>
+              <Check size={17} />
+              {copy.copied[lang]}
+            </>
+          ) : (
+            <>
+              <Copy size={17} />
+              {copy.copy[lang]}
+            </>
+          )}
+        </button>
+        {complete && (
           <>
-            <Check size={17} />
-            {copy.copied[lang]}
-          </>
-        ) : (
-          <>
-            <Copy size={17} />
-            {copy.copy[lang]}
+            <button className="btn" type="submit" value="download">
+              <Download size={17} />
+              {copy.download[lang]}
+            </button>
+            {contacts.telegram && (
+              <button className="btn primary" type="submit" value="telegram">
+                <Send size={17} />
+                {copy.telegram[lang]}
+              </button>
+            )}
+            {contacts.email && (
+              <button className="btn primary" type="submit" value="email">
+                <Mail size={17} />
+                {copy.mail[lang]}
+              </button>
+            )}
           </>
         )}
-      </button>
+      </div>
+      {hint?.text === text && (
+        <div className="order-fallback" role="status">
+          <p>{copy[hint.kind][lang]}</p>
+          {contacts.telegram && (
+            <a className="order-chat" href={contacts.telegram} target="_blank" rel="noreferrer">
+              {copy.chat[lang]} <ArrowUpRight size={15} />
+            </a>
+          )}
+          {contacts.email && <a href={'mailto:' + contacts.email}>{contacts.email}</a>}
+        </div>
+      )}
       {current && !current.success && (
         <label className="order-field">
           {copy.manual[lang]}
@@ -257,10 +331,47 @@ function Toggle({
   )
 }
 
+function ExtraOptions({ lang }: Props) {
+  const { quote, patch } = useDraft()
+  return (
+    <>
+      <fieldset>
+        <legend>{copy.extras[lang]}</legend>
+        {extras.map((item, i) => (
+          <Toggle
+            key={item.name.en}
+            label={item.name[lang]}
+            cost={price(item.price, lang)}
+            value={quote.features.includes(i)}
+            change={(checked) =>
+              patch({
+                features: checked ? [...quote.features, i] : quote.features.filter((n) => n !== i),
+              })
+            }
+          />
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>{copy.conditions[lang]}</legend>
+        <Toggle
+          label={copy.rush[lang]}
+          cost={rushPercent + '%'}
+          value={quote.rush}
+          change={(rush) => patch({ rush })}
+        />
+        <Toggle
+          label={support.name[lang]}
+          cost={price(support.price, lang)}
+          value={quote.maintenance}
+          change={(maintenance) => patch({ maintenance })}
+        />
+      </fieldset>
+    </>
+  )
+}
+
 export function Services({ lang }: Props) {
-  const [quote, setQuote] = useState(initialQuote)
-  const { update } = useDraft()
-  const patch = (changes: Partial<Quote>) => setQuote((old) => ({ ...old, ...changes }))
+  const { quote, patch } = useDraft()
   const { dev, selected, surcharge, total, lines } = estimate(quote, lang)
   return (
     <>
@@ -307,37 +418,7 @@ export function Services({ lang }: Props) {
                 ))}
               </div>
             </fieldset>
-            <fieldset>
-              <legend>{copy.extras[lang]}</legend>
-              {extras.map((item, i) => (
-                <Toggle
-                  key={item.name.en}
-                  label={item.name[lang]}
-                  cost={price(item.price, lang)}
-                  value={quote.features.includes(i)}
-                  change={(checked) =>
-                    patch({
-                      features: checked ? [...quote.features, i] : quote.features.filter((n) => n !== i),
-                    })
-                  }
-                />
-              ))}
-            </fieldset>
-            <fieldset>
-              <legend>{copy.conditions[lang]}</legend>
-              <Toggle
-                label={copy.rush[lang]}
-                cost={rushPercent + '%'}
-                value={quote.rush}
-                change={(rush) => patch({ rush })}
-              />
-              <Toggle
-                label={support.name[lang]}
-                cost={price(support.price, lang)}
-                value={quote.maintenance}
-                change={(maintenance) => patch({ maintenance })}
-              />
-            </fieldset>
+            <ExtraOptions lang={lang} />
           </div>
           <div className="order-total">
             <div aria-live="polite" aria-atomic="true">
@@ -370,11 +451,7 @@ export function Services({ lang }: Props) {
             </dl>
             <p>{copy.note[lang]}</p>
             <CopyForm lang={lang} text={copy.title[lang] + '\n' + asText(lines)}>
-              <a
-                className="btn primary"
-                href="#contacts"
-                onClick={() => update({ service: quote.service, quote })}
-              >
+              <a className="btn primary" href="#contacts">
                 {copy.transfer[lang]} <ArrowRight size={17} />
               </a>
             </CopyForm>
@@ -431,39 +508,38 @@ function Channels({ lang }: Props) {
           </div>
         ),
       )}
-      {contacts.resume && (
-        <a href={import.meta.env.BASE_URL + contacts.resume} download>
-          <Download size={19} />
-          {copy.resume[lang]}
-        </a>
-      )}
     </div>
   )
 }
 
 export function Contacts({ lang }: Props) {
-  const {
-    draft: { service, quote },
-    update,
-  } = useDraft()
-  const [fields, setFields] = useState({ name: '', reply: '', brief: '', budget: '', deadline: '' })
-  const selected = quote && estimate(quote, lang)
+  const { quote, patch } = useDraft()
+  const [fields, setFields] = useState({
+    name: '',
+    reply: '',
+    brief: '',
+    budget: '',
+    deadline: '',
+    wishes: '',
+  })
+  const selected = estimate(quote, lang)
   const lines: [string, string][] = [
     [copy.name[lang], fields.name.trim()],
     [copy.reply[lang], fields.reply.trim()],
-    [copy.type[lang], services[service].name[lang]],
     [copy.brief[lang], fields.brief.trim()],
+    [copy.deadline[lang], fields.deadline.trim() || copy.flexible[lang]],
+    [copy.wishes[lang], fields.wishes.trim() || copy.no[lang]],
   ]
   if (fields.budget.trim()) lines.push([copy.budget[lang], fields.budget.trim()])
-  if (fields.deadline.trim()) lines.push([copy.deadline[lang], fields.deadline.trim()])
-  if (selected) lines.push(...selected.lines.slice(1))
+  lines.push(...selected.lines)
 
   function bind(key: keyof typeof fields) {
-    const required = key !== 'budget' && key !== 'deadline'
+    const required = key === 'name' || key === 'reply' || key === 'brief'
     return {
+      name: key,
       value: fields[key],
       required,
-      maxLength: key === 'brief' ? 4000 : 150,
+      maxLength: key === 'brief' ? 4000 : key === 'wishes' ? 1000 : 150,
       onInvalid: (e: FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         if (!e.currentTarget.value.trim()) e.currentTarget.setCustomValidity(copy.invalid[lang])
       },
@@ -480,11 +556,12 @@ export function Contacts({ lang }: Props) {
       <div>
         <h2>{copy.contact[lang]}</h2>
         <Channels lang={lang} />
+        <Resume lang={lang} />
       </div>
       <div className="panel order-contact">
         <h3>{copy.form[lang]}</h3>
         <p className="order-note">{copy.help[lang]}</p>
-        <CopyForm lang={lang} text={copy.title[lang] + '\n' + asText(lines)} primary>
+        <CopyForm lang={lang} text={copy.title[lang] + '\n' + asText(lines)} complete>
           <div className="order-pair">
             <label className="order-field">
               {copy.name[lang]}
@@ -495,22 +572,29 @@ export function Contacts({ lang }: Props) {
               <input placeholder={copy.replyHint[lang]} {...bind('reply')} />
             </label>
           </div>
-          <ProjectSelect lang={lang} value={service} change={(id) => update({ service: id })} />
-          {selected && (
-            <div className="order-attached">
-              <span>
-                {copy.total[lang]} · {price(selected.total, lang)}
-              </span>
-              <button
-                type="button"
-                onClick={() => update({ service })}
-                aria-label={copy.detach[lang]}
-                title={copy.detach[lang]}
+          <div className="order-pair">
+            <ProjectSelect lang={lang} value={quote.service} change={(service) => patch({ service })} />
+            <label className="order-field">
+              {copy.level[lang]}
+              <select
+                name="level"
+                value={quote.level}
+                onChange={(e) => patch({ level: Number(e.target.value) })}
               >
-                <X size={17} />
-              </button>
-            </div>
-          )}
+                {complexity.map((item, index) => (
+                  <option key={item.factor} value={index}>
+                    {item.name[lang]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <details className="order-more">
+            <summary>
+              {copy.options[lang]} <Plus size={18} />
+            </summary>
+            <ExtraOptions lang={lang} />
+          </details>
           <label className="order-field">
             {copy.brief[lang]}
             <textarea rows={4} placeholder={copy.briefHint[lang]} {...bind('brief')} />
@@ -524,6 +608,25 @@ export function Contacts({ lang }: Props) {
               {copy.deadline[lang]}
               <input placeholder={copy.optional[lang]} {...bind('deadline')} />
             </label>
+          </div>
+          <label className="order-field">
+            {copy.wishes[lang]}
+            <textarea rows={2} placeholder={copy.optional[lang]} {...bind('wishes')} />
+          </label>
+          <div className="order-attached" aria-live="polite" aria-atomic="true">
+            <span>{copy.total[lang]}</span>
+            <strong>{price(selected.total, lang)}</strong>
+            {(quote.features.length > 0 || quote.rush || quote.maintenance) && (
+              <small>
+                {[
+                  ...selected.selected.map((item) => item.name[lang]),
+                  quote.rush && copy.rush[lang],
+                  quote.maintenance && support.name[lang],
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </small>
+            )}
           </div>
         </CopyForm>
       </div>
