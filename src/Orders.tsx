@@ -58,9 +58,9 @@ const copy = {
   resume: { ru: 'Скачать резюме', kk: 'Түйіндемені жүктеу', en: 'Download résumé' },
   form: dictionary.discuss,
   help: {
-    ru: 'Скопируйте заявку и отправьте её в личном сообщении, например на бирже фриланса. Форма ничего не отправляет.',
-    kk: 'Өтінімді көшіріп, мысалы, фриланс биржасында жеке хабарлама арқылы жіберіңіз. Бұл форма деректерді жібермейді.',
-    en: 'Copy your enquiry and send it in a private message, for example on a freelance platform. This form doesn’t send data.',
+    ru: 'Скопируйте заявку и отправьте её мне в Telegram или по электронной почте. Форма ничего не отправляет.',
+    kk: 'Өтінімді көшіріп, маған Telegram немесе электрондық пошта арқылы жіберіңіз. Бұл форма деректерді жібермейді.',
+    en: 'Copy your enquiry and send it to me via Telegram or email. This form doesn’t send data.',
   },
   name: { ru: 'Ваше имя', kk: 'Атыңыз', en: 'Your name' },
   reply: { ru: 'Как с вами связаться', kk: 'Байланыс деректеріңіз', en: 'Your contact details' },
@@ -387,17 +387,40 @@ export function Services({ lang }: Props) {
 
 function Channels({ lang }: Props) {
   const channels = [
-    { name: 'GitHub', Icon: Github, href: contacts.github },
-    { name: 'Telegram', Icon: Send, href: contacts.telegram },
-    { name: copy.email[lang], Icon: Mail, href: contacts.email && 'mailto:' + contacts.email },
+    {
+      name: 'GitHub',
+      Icon: Github,
+      href: contacts.github,
+      value: contacts.github.replace('https://github.com/', ''),
+    },
+    {
+      name: 'Telegram',
+      Icon: Send,
+      href: contacts.telegram,
+      value: contacts.telegram.replace('https://t.me/', '@'),
+    },
+    {
+      name: copy.email[lang],
+      Icon: Mail,
+      value: contacts.email,
+      href: contacts.email && 'mailto:' + contacts.email,
+    },
   ]
   return (
     <div className="order-links">
-      {channels.map(({ name, Icon, href }) =>
+      {channels.map(({ name, Icon, href, value }) =>
         href ? (
-          <a key={name} href={href} target="_blank" rel="noreferrer">
+          <a
+            key={name}
+            href={href}
+            target={href.startsWith('mailto:') ? undefined : '_blank'}
+            rel="noreferrer"
+          >
             <Icon size={19} />
-            {name}
+            <span>
+              {name}
+              <span className="channel-value">{value}</span>
+            </span>
             <ArrowUpRight size={16} />
           </a>
         ) : (

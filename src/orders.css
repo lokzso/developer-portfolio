@@ -388,3 +388,11 @@
     max-width: 12ch;
   }
 }
+
+.channel-value {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
