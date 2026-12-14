@@ -21,7 +21,7 @@ export function App({ saved = false }: { saved?: boolean }) {
     const theme = light ? 'light' : 'dark'
     document.documentElement.lang = lang
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f7f8ff' : '#080911')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', light ? '#f5f4f7' : '#0e0d15')
     try {
       localStorage.theme = theme
       localStorage.lang = lang

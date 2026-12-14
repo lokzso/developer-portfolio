@@ -18,7 +18,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     name: 'LOKZSO Business Bot',
-    cover: 'booking.webp',
+    cover: 'studio.webp',
     category: 'bot',
     repo: './business-telegram-bot.zip',
     demo: '#demo',
@@ -54,7 +54,7 @@ export const projects: Project[] = [
   },
   {
     name: 'KIP & Electrician Simulator',
-    cover: 'electric.webp',
+    cover: 'instruments.webp',
     shot: 'kip.webp',
     category: 'web',
     repo: 'https://github.com/lokzso/kip-simulator',
@@ -91,7 +91,7 @@ export const projects: Project[] = [
   },
   {
     name: 'OmniConvert Bot',
-    cover: 'convert.webp',
+    cover: 'files.webp',
     category: 'bot',
     repo: 'https://github.com/lokzso/omniconvert-bot',
     tech: ['Python', 'python-telegram-bot', 'Pillow', 'FFmpeg', 'LibreOffice', 'pypdf', 'Docker'],

@@ -1,6 +1,22 @@
+import { GlassControl } from './GlassControl'
 import { Resume } from './Resume'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronDown, Globe, Menu, MessageCircle, Moon, Sun, X } from 'lucide-react'
+import {
+  ArrowDownRight,
+  ArrowUp,
+  Play,
+  Bot,
+  PanelsTopLeft,
+  Workflow,
+  Sparkles,
+  ChevronDown,
+  Globe,
+  Menu,
+  MessageCircle,
+  Moon,
+  Sun,
+  X,
+} from 'lucide-react'
 import { animate } from 'motion/mini'
 import { labels, languages, dictionary as d, tr, type Lang } from './i18n'
 import { contacts } from './config/contacts'
@@ -139,7 +155,7 @@ export function Header({
 function Laptop({ lang }: { lang: Lang }) {
   const [step, setStep] = useState(0)
   const hello = tr('Привет, мир!', 'Сәлем, әлем!', 'Hello, world!')[lang]
-  const lines = ['</>', 'print("' + hello + '")', '> ' + hello]
+  const lines = ['hello.py', 'print("' + hello + '")', '> ' + hello]
   return (
     <button
       className={'terminal ' + (step ? 'running' : '')}
@@ -147,6 +163,7 @@ function Laptop({ lang }: { lang: Lang }) {
       aria-label={d.terminal[lang]}
       onClick={() => setStep((step + 1) % 3)}
     >
+      <Play size={13} aria-hidden />
       <span aria-live="polite" key={step}>
         {lines[step]}
       </span>
@@ -163,48 +180,57 @@ export function Hero({ lang }: { lang: Lang }) {
       )
   }, [])
   return (
-    <section className="hero" id="top">
-      <div className="scene">
-        <picture>
-          <source media="(max-width:760px)" srcSet="./mobile.webp" />
-          <img src="./night.webp" fetchPriority="high" alt="" />
-        </picture>
-        <div className="stars" aria-hidden="true">
-          {Array.from({ length: 34 }, (_, i) => (
-            <i
-              key={i}
-              style={{
-                left: ((i * 67) % 99) + '%',
-                top: ((i * 37) % 62) + '%',
-                animationDelay: -i * 0.31 + 's',
-              }}
-            />
-          ))}
+    <>
+      <section className="hero" id="top">
+        <div className="scene">
+          <picture>
+            <source media="(max-width:760px)" srcSet="./loop-mobile.webp" />
+            <img src="./loop.webp" fetchPriority="high" alt="" />
+          </picture>
+          <Laptop lang={lang} />
         </div>
-        <Laptop lang={lang} />
-      </div>
-      <div className="wrap hero-copy">
-        <span className="available">
-          <i />
-          {d.status[lang]}
-        </span>
-        <h1>
-          {d.title[lang]} <span>{d.subtitle[lang]}</span>
-        </h1>
-        <p>{d.bio[lang]}</p>
-        <div className="actions flex flex-wrap">
-          <a className="btn primary" href="#projects">
-            {d.view[lang]}
-            <ArrowDown size={19} />
-          </a>
-          <a className="btn secondary" href="#contacts">
-            <MessageCircle size={18} />
-            {d.discuss[lang]}
-          </a>
+        <div className="wrap hero-copy">
+          <span className="available">
+            <i />
+            {d.status[lang]}
+          </span>
+          <h1>
+            {d.title[lang]} <span>{d.subtitle[lang]}</span>
+          </h1>
+          <p>{d.bio[lang]}</p>
+          <div className="actions flex flex-wrap">
+            <a className="btn primary" href="#projects">
+              {d.view[lang]}
+              <ArrowDownRight size={18} />
+            </a>
+            <GlassControl>
+              <a className="btn secondary" href="#contacts">
+                <MessageCircle size={18} />
+                {d.discuss[lang]}
+              </a>
+            </GlassControl>
+          </div>
+          <Resume lang={lang} />
         </div>
-        <Resume lang={lang} />
-      </div>
-    </section>
+      </section>
+      <ul className="specialties wrap">
+        {(
+          [
+            [Bot, tr('Telegram-боты', 'Telegram-боттар', 'Telegram bots')],
+            [PanelsTopLeft, tr('Веб-приложения', 'Веб-қосымшалар', 'Web applications')],
+            [Workflow, tr('Автоматизация', 'Автоматтандыру', 'Automation')],
+            [Sparkles, tr('Интеграция ИИ', 'ЖИ интеграциясы', 'AI integration')],
+          ] as const
+        ).map(([Glyph, name]) => {
+          return (
+            <li key={name.en}>
+              <Glyph size={18} />
+              {name[lang]}
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }
 export function Footer({ lang }: { lang: Lang }) {

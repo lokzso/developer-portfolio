@@ -1,8 +1,8 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
-import '@fontsource-variable/manrope'
 import './style.css'
 import { App } from './App'
+import './liquid.css'
 
 const root = document.getElementById('root')!
 let defaults = !document.documentElement.dataset.theme
