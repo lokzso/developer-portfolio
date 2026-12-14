@@ -10,26 +10,29 @@
     />
     <title>404 • LOKZSO</title>
     <style>
+      :root { color-scheme: dark; --bg:#0e0d15; --fg:#f7f6fa; --accent:#c5b1ed; }
+      :root[data-theme=light] {color-scheme:light; --bg:#f5f4f7; --fg:#211e29; --accent:#654d89;}
       body {
         margin: 0;
         display: grid;
         min-height: 100svh;
         place-content: center;
         text-align: center;
-        color: #fafaff;
-        background: #090916;
+        color: var(--fg);
+        background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 12%, var(--bg)), var(--bg) 65%);
         font: 18px system-ui;
       }
       strong {
-        font: 800 clamp(90px, 22vw, 180px) monospace;
-        color: #a090ff;
+        font: 550 clamp(90px, 22vw, 180px)/1.25 system-ui;
+        letter-spacing: -.08em;
+        color: var(--accent);
       }
       a {
-        background: #6742eb;
-        color: white;
+        background: var(--accent);
+        color: var(--bg);
         padding: 14px 24px;
         text-decoration: none;
-        border-radius: 12px;
+        border-radius: 99px;
         justify-self: center;
       }
       p {
@@ -44,6 +47,7 @@
     <script>
       if (!location.pathname.startsWith('/developer-portfolio/')) document.querySelector('a').href = '/'
       try {
+        if (localStorage.theme === 'light') document.documentElement.dataset.theme = 'light'
         const lang = localStorage.lang
         const words = { kk: ['Бет табылмады', 'Басты бетке'], en: ['Page not found', 'Back home'] }[lang]
         if (words) {

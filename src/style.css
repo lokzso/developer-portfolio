@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 :root {
   color-scheme: dark;
@@ -9,7 +10,7 @@
   --line: #272937;
   --accent: #a896ff;
   --soft: #191a29;
-  --title: 'Manrope Variable', 'Inter Variable', sans-serif;
+  --title: 'Inter Variable', sans-serif;
   --nav: 76px;
   background: var(--bg);
   color: var(--text);

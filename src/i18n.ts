@@ -28,5 +28,5 @@ export const dictionary = {
   menu: tr('Меню', 'Мәзір', 'Menu'),
   close: tr('Закрыть', 'Жабу', 'Close'),
   toTop: tr('Наверх', 'Жоғары', 'Back to top'),
-  terminal: tr('Запустить код на ноутбуке', 'Ноутбукте кодты іске қосу', 'Run code on the laptop'),
+  terminal: tr('Запустить пример кода', 'Код үлгісін іске қосу', 'Run the code example'),
 }
