@@ -1,5 +1,5 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
-import '@fontsource-variable/inter'
+import './fonts.css'
 import './style.css'
 import { App } from './App'
 import './liquid.css'
